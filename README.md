@@ -13,10 +13,19 @@ npx expo start
 
 Then scan the QR code with the Expo Go app on your phone.
 
+## Screenshots
+
+| Light mode | Dark mode |
+|---|---|
+| ![Home in light mode](docs/home-light.jpg) | ![Home in dark mode](docs/home-dark.jpg) |
+
 ## Features
 
 - [x] List of invoices (mock data for now)
 - [x] Status of each invoice: paid, unpaid or overdue, with days left or days late
+- [x] Summary of overdue, unpaid and paid invoices
+- [x] Light and dark mode, following the phone's setting
+- [x] Layout for phones and tablets (1, 2 or 3 columns)
 - [ ] Invoice details screen
 - [ ] Filter invoices by status
 - [ ] Add and edit invoices

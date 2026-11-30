@@ -1,17 +1,21 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import StatusPill from '@/components/StatusPill';
+import { FontSize, Radius, Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 import type { Invoice } from '@/types';
 import { formatAmount, formatDate, formatInvoiceNumber } from '@/utils/format';
 import { getDueDate, getStatus, getStatusLabel, parseDate } from '@/utils/invoice';
 
 type InvoiceCardProps = {
   invoice: Invoice;
+  style?: StyleProp<ViewStyle>;
 };
 
-export default function InvoiceCard({ invoice }: InvoiceCardProps) {
+export default function InvoiceCard({ invoice, style }: InvoiceCardProps) {
+  const theme = useTheme();
   const status = getStatus(invoice);
-  const isPaid = status === 'paid';
+  const textColor = status === 'paid' ? theme.muted : theme.text;
   const dateText = invoice.paidDate
     ? `paid ${formatDate(parseDate(invoice.paidDate))}`
     : `due ${formatDate(getDueDate(invoice))}`;
@@ -19,19 +23,22 @@ export default function InvoiceCard({ invoice }: InvoiceCardProps) {
   return (
     <Pressable
       onPress={() => console.log('Open', invoice.id)}
-      style={({ pressed }) => [styles.card, pressed && styles.pressed]}
+      style={({ pressed }) => [
+        styles.card,
+        { backgroundColor: theme.card, borderColor: theme.border },
+        pressed && styles.pressed,
+        style,
+      ]}
     >
       <View style={styles.texts}>
-        <Text style={[styles.client, isPaid && styles.muted]} numberOfLines={1}>
-          {invoice.client}
-        </Text>
-        <Text style={styles.details}>
+        <Text style={[styles.client, { color: textColor }]}>{invoice.client}</Text>
+        <Text style={[styles.details, { color: theme.muted }]}>
           {formatInvoiceNumber(invoice.number)} · {dateText}
         </Text>
       </View>
 
       <View style={styles.right}>
-        <Text style={[styles.amount, isPaid && styles.muted]}>
+        <Text style={[styles.amount, { color: textColor }]}>
           {formatAmount(invoice.amount, invoice.currency)}
         </Text>
         <StatusPill status={status} label={getStatusLabel(invoice)} />
@@ -44,39 +51,34 @@ const styles = StyleSheet.create({
   card: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    padding: 16,
-    borderRadius: 12,
+    gap: Spacing.md,
+    padding: Spacing.md,
+    borderRadius: Radius.md,
     borderWidth: 1,
-    borderColor: '#E8E2D7',
-    backgroundColor: '#FBF8F3',
   },
   pressed: {
     opacity: 0.6,
   },
   texts: {
     flex: 1,
-    gap: 4,
+    gap: Spacing.xs,
   },
   client: {
-    fontSize: 16,
+    fontSize: FontSize.body,
     fontWeight: '700',
-    color: '#14213D',
   },
   details: {
-    fontSize: 13,
-    color: '#5A6275',
+    fontSize: FontSize.small,
   },
   right: {
+    // with very large system text, the client name still gets half of the card
+    maxWidth: '50%',
     alignItems: 'flex-end',
-    gap: 6,
+    gap: Spacing.sm,
   },
   amount: {
-    fontSize: 16,
+    fontSize: FontSize.body,
     fontWeight: '700',
-    color: '#14213D',
-  },
-  muted: {
-    color: '#5A6275',
+    textAlign: 'right',
   },
 });
