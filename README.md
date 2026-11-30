@@ -1,1 +1,26 @@
 # Rokly
+
+Rokly is a payment tracker for freelancers and one-person businesses that shows at a glance which invoices are paid, due soon or overdue. Users save each invoice with the client, amount, due date and a photo of the contract or receipt, mark it as paid, and follow their totals on a dashboard.
+
+Built with React Native, Expo (SDK 58), TypeScript and Expo Router.
+
+## Run the project
+
+```
+npm install
+npx expo start
+```
+
+Then scan the QR code with the Expo Go app on your phone.
+
+## Features
+
+- [x] List of invoices (mock data for now)
+- [x] Status of each invoice: paid, unpaid or overdue, with days left or days late
+- [ ] Invoice details screen
+- [ ] Filter invoices by status
+- [ ] Add and edit invoices
+- [ ] Mark an invoice as paid
+- [ ] Photo of the contract or receipt
+- [ ] Dashboard with totals
+- [ ] Log in with Supabase
