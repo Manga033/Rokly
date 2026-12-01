@@ -1,6 +1,13 @@
-import type { Invoice, InvoiceStatus } from '@/types';
+import type { Invoice, InvoiceFilter, InvoiceStatus } from '@/types';
 
 const DAY_IN_MS = 24 * 60 * 60 * 1000;
+
+export type InvoiceSection = {
+  title: string;
+  data: Invoice[];
+};
+
+const SECTION_TITLES = { overdue: 'Overdue', unpaid: 'Unpaid', paid: 'Paid' };
 
 // '2026-11-02' -> a Date at midnight in the phone's time zone
 export function parseDate(value: string) {
@@ -42,4 +49,25 @@ export function getStatusLabel(invoice: Invoice, today = new Date()) {
     return days === -1 ? '1 day late' : `${-days} days late`;
   }
   return days === 1 ? 'in 1 day' : `in ${days} days`;
+}
+
+// Groups the list for the SectionList: overdue first, then unpaid, then paid.
+// With a filter only that group is shown, and empty groups are left out.
+export function groupByStatus(invoices: Invoice[], filter: InvoiceFilter): InvoiceSection[] {
+  const statuses: InvoiceStatus[] = filter === 'all' ? ['overdue', 'unpaid', 'paid'] : [filter];
+
+  return statuses
+    .map((status) => {
+      // filter makes a new array, so sorting it does not change the list in state
+      const data = invoices.filter((invoice) => getStatus(invoice) === status);
+      if (status === 'paid') {
+        // last paid first ('2026-11-20' style dates sort correctly as text)
+        data.sort((a, b) => (b.paidDate ?? '').localeCompare(a.paidDate ?? ''));
+      } else {
+        // earliest due date first, so the most urgent invoice is on top
+        data.sort((a, b) => getDueDate(a).getTime() - getDueDate(b).getTime());
+      }
+      return { title: SECTION_TITLES[status], data };
+    })
+    .filter((section) => section.data.length > 0);
 }

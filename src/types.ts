@@ -16,3 +16,5 @@ export type Invoice = {
 };
 
 export type InvoiceStatus = 'paid' | 'overdue' | 'unpaid';
+
+export type InvoiceFilter = 'all' | InvoiceStatus;

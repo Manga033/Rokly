@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import StatusPill from '@/components/StatusPill';
 import { FontSize, Radius, Spacing } from '@/constants/theme';
@@ -9,12 +9,14 @@ import { getDueDate, getStatus, getStatusLabel, parseDate } from '@/utils/invoic
 
 type InvoiceCardProps = {
   invoice: Invoice;
-  style?: StyleProp<ViewStyle>;
+  onLongPress: () => void;
 };
 
-export default function InvoiceCard({ invoice, style }: InvoiceCardProps) {
+export default function InvoiceCard({ invoice, onLongPress }: InvoiceCardProps) {
   const theme = useTheme();
   const status = getStatus(invoice);
+  const statusLabel = getStatusLabel(invoice);
+  const amount = formatAmount(invoice.amount, invoice.currency);
   const textColor = status === 'paid' ? theme.muted : theme.text;
   const dateText = invoice.paidDate
     ? `paid ${formatDate(parseDate(invoice.paidDate))}`
@@ -23,11 +25,16 @@ export default function InvoiceCard({ invoice, style }: InvoiceCardProps) {
   return (
     <Pressable
       onPress={() => console.log('Open', invoice.id)}
+      onLongPress={onLongPress}
+      android_ripple={{ color: theme.border }}
+      // one sentence for screen readers instead of four separate texts
+      accessibilityRole="button"
+      accessibilityLabel={`${invoice.client}, ${amount}, ${dateText}, ${statusLabel}`}
+      accessibilityHint="Long press to delete"
       style={({ pressed }) => [
         styles.card,
         { backgroundColor: theme.card, borderColor: theme.border },
         pressed && styles.pressed,
-        style,
       ]}
     >
       <View style={styles.texts}>
@@ -38,10 +45,8 @@ export default function InvoiceCard({ invoice, style }: InvoiceCardProps) {
       </View>
 
       <View style={styles.right}>
-        <Text style={[styles.amount, { color: textColor }]}>
-          {formatAmount(invoice.amount, invoice.currency)}
-        </Text>
-        <StatusPill status={status} label={getStatusLabel(invoice)} />
+        <Text style={[styles.amount, { color: textColor }]}>{amount}</Text>
+        <StatusPill status={status} label={statusLabel} />
       </View>
     </Pressable>
   );
