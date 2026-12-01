@@ -12,3 +12,8 @@ export async function fetchInvoices(options: { fail?: boolean } = {}): Promise<I
   }
   return invoices;
 }
+
+// one invoice by its id, or undefined when there is none (an old or wrong link)
+export function getInvoice(id: string) {
+  return invoices.find((invoice) => invoice.id === id);
+}

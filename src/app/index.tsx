@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, SectionList, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -32,6 +33,7 @@ const EMPTY_TEXT = {
 
 export default function InvoicesScreen() {
   const theme = useTheme();
+  const router = useRouter();
   const insets = useSafeAreaInsets();
 
   const [invoices, setInvoices] = useState<Invoice[]>([]);
@@ -123,7 +125,11 @@ export default function InvoicesScreen() {
         sections={sections}
         keyExtractor={(invoice) => invoice.id}
         renderItem={({ item }) => (
-          <InvoiceCard invoice={item} onLongPress={() => confirmDelete(item)} />
+          <InvoiceCard
+            invoice={item}
+            onPress={() => router.push(`/invoice/${item.id}`)}
+            onLongPress={() => confirmDelete(item)}
+          />
         )}
         renderSectionHeader={({ section }) => (
           <Text accessibilityRole="header" style={[styles.sectionTitle, { color: theme.muted }]}>

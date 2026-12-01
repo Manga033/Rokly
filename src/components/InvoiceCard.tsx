@@ -9,10 +9,11 @@ import { getDueDate, getStatus, getStatusLabel, parseDate } from '@/utils/invoic
 
 type InvoiceCardProps = {
   invoice: Invoice;
+  onPress: () => void;
   onLongPress: () => void;
 };
 
-export default function InvoiceCard({ invoice, onLongPress }: InvoiceCardProps) {
+export default function InvoiceCard({ invoice, onPress, onLongPress }: InvoiceCardProps) {
   const theme = useTheme();
   const status = getStatus(invoice);
   const statusLabel = getStatusLabel(invoice);
@@ -24,13 +25,13 @@ export default function InvoiceCard({ invoice, onLongPress }: InvoiceCardProps) 
 
   return (
     <Pressable
-      onPress={() => console.log('Open', invoice.id)}
+      onPress={onPress}
       onLongPress={onLongPress}
       android_ripple={{ color: theme.border }}
       // one sentence for screen readers instead of four separate texts
       accessibilityRole="button"
       accessibilityLabel={`${invoice.client}, ${amount}, ${dateText}, ${statusLabel}`}
-      accessibilityHint="Long press to delete"
+      accessibilityHint="Opens the invoice. Long press to delete."
       style={({ pressed }) => [
         styles.card,
         { backgroundColor: theme.card, borderColor: theme.border },

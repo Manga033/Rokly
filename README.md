@@ -30,7 +30,8 @@ Then scan the QR code with the Expo Go app on your phone.
 - [x] Filter invoices by status
 - [x] Loading, error and empty states, pull down to refresh
 - [x] Long press an invoice to delete it (only until the app restarts for now)
-- [ ] Invoice details screen
+- [x] Invoice details screen (tap an invoice), with its own address such as `/invoice/4`
+- [x] About screen and a "not found" screen for wrong links
 - [ ] Add and edit invoices
 - [ ] Mark an invoice as paid
 - [ ] Photo of the contract or receipt

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -5,11 +6,12 @@ import StatusPill from '@/components/StatusPill';
 import { FontSize, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import type { Invoice } from '@/types';
-import { formatAmount, formatDate, formatInvoiceNumber } from '@/utils/format';
+import { formatAmount, formatDate } from '@/utils/format';
 import { getDueDate, getStatus, getStatusLabel, parseDate } from '@/utils/invoice';
 
 type InvoiceDetailsProps = {
   invoice: Invoice;
+  children?: ReactNode; // buttons from the screen, shown at the end
 };
 
 type DetailRowProps = {
@@ -28,7 +30,7 @@ function DetailRow({ label, value }: DetailRowProps) {
   );
 }
 
-export default function InvoiceDetails({ invoice }: InvoiceDetailsProps) {
+export default function InvoiceDetails({ invoice, children }: InvoiceDetailsProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
 
@@ -38,9 +40,6 @@ export default function InvoiceDetails({ invoice }: InvoiceDetailsProps) {
     >
       {/* at most 600 wide, so it does not stretch on tablets */}
       <View style={styles.inner}>
-        <Text style={[styles.number, { color: theme.muted }]}>
-          Invoice {formatInvoiceNumber(invoice.number)}
-        </Text>
         <Text style={[styles.client, { color: theme.text }]}>{invoice.client}</Text>
         <Text style={[styles.amount, { color: theme.text }]}>
           {formatAmount(invoice.amount, invoice.currency)}
@@ -56,7 +55,7 @@ export default function InvoiceDetails({ invoice }: InvoiceDetailsProps) {
           {invoice.paidDate ? (
             <DetailRow label="Paid on" value={formatDate(parseDate(invoice.paidDate))} />
           ) : null}
-          {invoice.notes ? <DetailRow label="Notes" value={invoice.notes} /> : null}
+          <DetailRow label="Notes" value={invoice.notes || 'No notes for this invoice.'} />
         </View>
 
         {invoice.photoUri ? (
@@ -65,6 +64,8 @@ export default function InvoiceDetails({ invoice }: InvoiceDetailsProps) {
             <Image source={{ uri: invoice.photoUri }} style={styles.photo} />
           </>
         ) : null}
+
+        {children}
       </View>
     </ScrollView>
   );
@@ -79,9 +80,6 @@ const styles = StyleSheet.create({
     maxWidth: 600,
     alignSelf: 'center',
     gap: Spacing.sm,
-  },
-  number: {
-    fontSize: FontSize.small,
   },
   client: {
     fontSize: FontSize.title,
