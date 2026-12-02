@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import StatusPill from '@/components/StatusPill';
 import { FontSize, Radius, Spacing } from '@/constants/theme';
@@ -32,12 +31,10 @@ function DetailRow({ label, value }: DetailRowProps) {
 
 export default function InvoiceDetails({ invoice, children }: InvoiceDetailsProps) {
   const theme = useTheme();
-  const insets = useSafeAreaInsets();
 
   return (
-    <ScrollView
-      contentContainerStyle={[styles.content, { paddingBottom: Spacing.md + insets.bottom }]}
-    >
+    // iOS moves the content above the tab bar by itself; Android adds that space for us
+    <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.content}>
       {/* at most 600 wide, so it does not stretch on tablets */}
       <View style={styles.inner}>
         <Text style={[styles.client, { color: theme.text }]}>{invoice.client}</Text>

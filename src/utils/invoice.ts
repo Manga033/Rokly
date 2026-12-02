@@ -1,4 +1,4 @@
-import type { Invoice, InvoiceFilter, InvoiceStatus } from '@/types';
+import type { Currency, Invoice, InvoiceFilter, InvoiceStatus } from '@/types';
 
 const DAY_IN_MS = 24 * 60 * 60 * 1000;
 
@@ -70,4 +70,32 @@ export function groupByStatus(invoices: Invoice[], filter: InvoiceFilter): Invoi
       return { title: SECTION_TITLES[status], data };
     })
     .filter((section) => section.data.length > 0);
+}
+
+export type Total = {
+  amount: number;
+  count: number;
+};
+
+function sum(invoices: Invoice[]): Total {
+  const amount = invoices.reduce((total, invoice) => total + invoice.amount, 0);
+  return { amount, count: invoices.length };
+}
+
+// Totals for the dashboard in one currency (amounts in different currencies cannot be added up)
+export function getTotals(invoices: Invoice[], currency: Currency) {
+  const inCurrency = invoices.filter((invoice) => invoice.currency === currency);
+
+  return {
+    outstanding: sum(inCurrency.filter((invoice) => getStatus(invoice) !== 'paid')),
+    overdue: sum(inCurrency.filter((invoice) => getStatus(invoice) === 'overdue')),
+    paid: sum(inCurrency.filter((invoice) => getStatus(invoice) === 'paid')),
+  };
+}
+
+// Overdue invoices and invoices due in the next 7 days, most urgent first
+export function getNeedsAttention(invoices: Invoice[]) {
+  return invoices
+    .filter((invoice) => !invoice.paidDate && getDaysLeft(invoice) <= 7)
+    .sort((a, b) => getDueDate(a).getTime() - getDueDate(b).getTime());
 }

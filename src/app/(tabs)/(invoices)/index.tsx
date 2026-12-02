@@ -1,20 +1,16 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, SectionList, StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import EmptyState from '@/components/EmptyState';
 import FilterChip from '@/components/FilterChip';
 import InvoiceCard from '@/components/InvoiceCard';
-import SummaryRow from '@/components/SummaryRow';
 import { FontSize, Radius, Spacing } from '@/constants/theme';
 import { fetchInvoices } from '@/data/api';
 import { useTheme } from '@/hooks/use-theme';
 import type { Invoice, InvoiceFilter } from '@/types';
 import { formatInvoiceNumber } from '@/utils/format';
 import { groupByStatus } from '@/utils/invoice';
-
-const ADD_BUTTON_SIZE = 56;
 
 const FILTERS: { value: InvoiceFilter; label: string }[] = [
   { value: 'all', label: 'All' },
@@ -25,7 +21,7 @@ const FILTERS: { value: InvoiceFilter; label: string }[] = [
 
 // a different message for every filter, so an empty list never looks broken
 const EMPTY_TEXT = {
-  all: { title: 'No invoices yet', message: 'Tap + to add your first invoice.' },
+  all: { title: 'No invoices yet', message: 'Tap Add to create your first invoice.' },
   unpaid: { title: 'No unpaid invoices', message: 'Choose another filter.' },
   overdue: { title: 'No overdue invoices', message: 'Nobody is late with a payment.' },
   paid: { title: 'No paid invoices yet', message: 'Paid invoices will appear here.' },
@@ -34,7 +30,6 @@ const EMPTY_TEXT = {
 export default function InvoicesScreen() {
   const theme = useTheme();
   const router = useRouter();
-  const insets = useSafeAreaInsets();
 
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [loadStatus, setLoadStatus] = useState<'loading' | 'error' | 'ready'>('loading');
@@ -120,62 +115,42 @@ export default function InvoicesScreen() {
   const emptyText = EMPTY_TEXT[filter];
 
   return (
-    <View style={styles.screen}>
-      <SectionList
-        sections={sections}
-        keyExtractor={(invoice) => invoice.id}
-        renderItem={({ item }) => (
-          <InvoiceCard
-            invoice={item}
-            onPress={() => router.push(`/invoice/${item.id}`)}
-            onLongPress={() => confirmDelete(item)}
-          />
-        )}
-        renderSectionHeader={({ section }) => (
-          <Text accessibilityRole="header" style={[styles.sectionTitle, { color: theme.muted }]}>
-            {section.title} · {section.data.length}
-          </Text>
-        )}
-        ItemSeparatorComponent={Separator}
-        stickySectionHeadersEnabled={false}
-        ListHeaderComponent={
-          <View style={styles.header}>
-            <SummaryRow invoices={invoices} />
-            <View style={styles.chips}>
-              {FILTERS.map((item) => (
-                <FilterChip
-                  key={item.value}
-                  label={item.label}
-                  selected={filter === item.value}
-                  onPress={() => setFilter(item.value)}
-                />
-              ))}
-            </View>
-          </View>
-        }
-        ListEmptyComponent={<EmptyState title={emptyText.title} message={emptyText.message} />}
-        refreshing={refreshing}
-        onRefresh={refresh}
-        contentContainerStyle={[
-          styles.content,
-          // room for the + button, so the last card can scroll above it
-          { paddingBottom: ADD_BUTTON_SIZE + 2 * Spacing.md + insets.bottom },
-        ]}
-      />
-
-      <Pressable
-        onPress={() => console.log('Add invoice')}
-        accessibilityRole="button"
-        accessibilityLabel="Add invoice"
-        style={({ pressed }) => [
-          styles.addButton,
-          { bottom: Spacing.md + insets.bottom, backgroundColor: theme.primary },
-          pressed && styles.pressed,
-        ]}
-      >
-        <Text style={[styles.addText, { color: theme.onPrimary }]}>+</Text>
-      </Pressable>
-    </View>
+    <SectionList
+      sections={sections}
+      keyExtractor={(invoice) => invoice.id}
+      renderItem={({ item }) => (
+        <InvoiceCard
+          invoice={item}
+          onPress={() => router.push(`/invoice/${item.id}`)}
+          onLongPress={() => confirmDelete(item)}
+        />
+      )}
+      renderSectionHeader={({ section }) => (
+        <Text accessibilityRole="header" style={[styles.sectionTitle, { color: theme.muted }]}>
+          {section.title} · {section.data.length}
+        </Text>
+      )}
+      ItemSeparatorComponent={Separator}
+      stickySectionHeadersEnabled={false}
+      ListHeaderComponent={
+        <View style={styles.chips}>
+          {FILTERS.map((item) => (
+            <FilterChip
+              key={item.value}
+              label={item.label}
+              selected={filter === item.value}
+              onPress={() => setFilter(item.value)}
+            />
+          ))}
+        </View>
+      }
+      ListEmptyComponent={<EmptyState title={emptyText.title} message={emptyText.message} />}
+      refreshing={refreshing}
+      onRefresh={refresh}
+      // iOS moves the list above the tab bar by itself; Android adds that space for us
+      contentInsetAdjustmentBehavior="automatic"
+      contentContainerStyle={styles.content}
+    />
   );
 }
 
@@ -184,9 +159,6 @@ function Separator() {
 }
 
 const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-  },
   loading: {
     flex: 1,
   },
@@ -197,9 +169,6 @@ const styles = StyleSheet.create({
     maxWidth: 600,
     alignSelf: 'center',
     padding: Spacing.md,
-  },
-  header: {
-    gap: Spacing.md,
   },
   chips: {
     flexDirection: 'row',
@@ -227,19 +196,6 @@ const styles = StyleSheet.create({
   retryText: {
     fontSize: FontSize.body,
     fontWeight: '700',
-  },
-  addButton: {
-    position: 'absolute',
-    right: Spacing.md,
-    width: ADD_BUTTON_SIZE,
-    height: ADD_BUTTON_SIZE,
-    borderRadius: Radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.25)',
-  },
-  addText: {
-    fontSize: FontSize.hero,
   },
   pressed: {
     opacity: 0.6,

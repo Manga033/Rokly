@@ -14,7 +14,8 @@ export default function InvoiceScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const invoice = getInvoice(id);
 
-  // a screen opened from a link has nothing below it, so then we go to the list
+  // initialRouteName in the (invoices) layout keeps the list underneath even after a link;
+  // canGoBack() is a safety net, as in Lab 7
   function backToList() {
     if (router.canGoBack()) {
       router.back();

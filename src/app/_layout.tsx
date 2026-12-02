@@ -1,48 +1,36 @@
-import { Link, Stack } from 'expo-router';
+// Navigator tree of Rokly
+//
+// Root Stack (this file)
+//   (tabs)            NativeTabs - src/app/(tabs)/_layout.tsx
+//     (invoices)      Stack: index (list), invoice/[id] (details)
+//     dashboard       Stack: index
+//     profile         Stack: index
+//   about             covers the tabs
+//   new-invoice       modal, covers the tabs
+//   +not-found
+import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet } from 'react-native';
 
-import { FontSize } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
+import { useHeaderOptions } from '@/hooks/use-header-options';
+
+// opened from a link (for example /new-invoice), the tabs are still underneath
+export const unstable_settings = {
+  initialRouteName: '(tabs)',
+};
 
 export default function RootLayout() {
-  const theme = useTheme();
+  const headerOptions = useHeaderOptions();
 
   return (
     <>
       <StatusBar style="auto" />
-      <Stack
-        screenOptions={{
-          headerStyle: { backgroundColor: theme.background },
-          headerTintColor: theme.text,
-          headerShadowVisible: false,
-          headerBackButtonDisplayMode: 'minimal',
-          contentStyle: { backgroundColor: theme.background },
-        }}
-      >
-        <Stack.Screen
-          name="index"
-          options={{
-            title: 'Invoices',
-            headerRight: () => (
-              <Link href="/about" style={[styles.headerLink, { color: theme.text }]}>
-                About
-              </Link>
-            ),
-          }}
-        />
-        {/* the details screen sets its own title, so [id] is never shown */}
-        <Stack.Screen name="invoice/[id]" options={{ title: '' }} />
+      <Stack screenOptions={headerOptions}>
+        {/* the tabs have their own headers, so the root Stack hides its header here */}
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="about" options={{ title: 'About Rokly' }} />
+        <Stack.Screen name="new-invoice" options={{ presentation: 'modal', title: 'New invoice' }} />
         <Stack.Screen name="+not-found" options={{ title: 'Not found' }} />
       </Stack>
     </>
   );
 }
-
-const styles = StyleSheet.create({
-  headerLink: {
-    fontSize: FontSize.body,
-    fontWeight: '600',
-  },
-});

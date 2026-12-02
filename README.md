@@ -15,15 +15,28 @@ Then scan the QR code with the Expo Go app on your phone.
 
 ## Screenshots
 
+Taken on an iPhone in Expo Go. The blue gear button belongs to Expo Go, not to Rokly.
+
+| Invoices | Dashboard | Profile |
+|---|---|---|
+| ![Invoices tab](docs/invoices.jpg) | ![Dashboard tab](docs/dashboard.jpg) | ![Profile tab](docs/profile.jpg) |
+
+| Invoice details | New invoice |
+|---|---|
+| ![Invoice details](docs/invoice-details.jpg) | ![New invoice modal](docs/new-invoice.jpg) |
+
 | Light mode | Dark mode |
 |---|---|
-| ![Home in light mode](docs/home-light.jpg) | ![Home in dark mode](docs/home-dark.jpg) |
+| ![Dashboard in light mode](docs/dashboard-light.jpg) | ![Dashboard in dark mode](docs/dashboard.jpg) |
 
 ## Features
 
 - [x] List of invoices (mock data for now)
 - [x] Status of each invoice: paid, unpaid or overdue, with days left or days late
-- [x] Summary of overdue, unpaid and paid invoices
+- [x] Three tabs (Invoices, Dashboard, Profile), each with its own header
+- [x] Dashboard with outstanding, overdue and paid totals per currency and a "Needs attention" list (mock data for now)
+- [x] Badge on the Invoices tab with the number of overdue invoices
+- [x] New invoice screen opened from "Add" as a modal (the form comes next)
 - [x] Light and dark mode, following the phone's setting
 - [x] Layout for phones and tablets
 - [x] Invoices grouped by status (overdue, unpaid, paid), most urgent first
@@ -35,5 +48,4 @@ Then scan the QR code with the Expo Go app on your phone.
 - [ ] Add and edit invoices
 - [ ] Mark an invoice as paid
 - [ ] Photo of the contract or receipt
-- [ ] Dashboard with totals
 - [ ] Log in with Supabase

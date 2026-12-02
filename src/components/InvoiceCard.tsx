@@ -10,7 +10,7 @@ import { getDueDate, getStatus, getStatusLabel, parseDate } from '@/utils/invoic
 type InvoiceCardProps = {
   invoice: Invoice;
   onPress: () => void;
-  onLongPress: () => void;
+  onLongPress?: () => void; // only the list can delete, so this is optional
 };
 
 export default function InvoiceCard({ invoice, onPress, onLongPress }: InvoiceCardProps) {
@@ -31,7 +31,7 @@ export default function InvoiceCard({ invoice, onPress, onLongPress }: InvoiceCa
       // one sentence for screen readers instead of four separate texts
       accessibilityRole="button"
       accessibilityLabel={`${invoice.client}, ${amount}, ${dateText}, ${statusLabel}`}
-      accessibilityHint="Opens the invoice. Long press to delete."
+      accessibilityHint={onLongPress ? 'Opens the invoice. Long press to delete.' : 'Opens the invoice.'}
       style={({ pressed }) => [
         styles.card,
         { backgroundColor: theme.card, borderColor: theme.border },
